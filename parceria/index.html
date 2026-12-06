@@ -59,6 +59,24 @@ h1 {
 .itens { margin: -10px 0 26px; padding-left: 14px; border-left: 3px solid var(--folha); color: var(--cinza); max-width: 34em; }
 .tanque { width: 100%; max-width: 420px; justify-self: center; }
 
+/* Vídeo em destaque logo abaixo do topo */
+.filme { background: var(--grafite); color: var(--aco); padding: 56px 0; }
+.filme-grade { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 48px; align-items: center; }
+.filme video { width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 12px; background: #000; display: block; }
+.filme h2 { color: var(--aco); }
+.filme p { color: var(--linha); font-size: 18px; max-width: 30em; }
+.filme .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.filme .botao.whats { background: #1f7a4a; }
+.filme .botao.whats:hover { background: #17603a; }
+.filme .tempo { font-size: 15px; color: var(--linha); margin-top: 14px; }
+.hero .ver { margin-left: 18px; font-weight: 700; }
+@media (max-width: 820px) {
+  .filme { padding: 40px 0; }
+  .filme-grade { grid-template-columns: 1fr; gap: 24px; }
+  .filme video { max-width: 360px; margin: 0 auto; }
+  .hero .ver { display: inline-block; margin: 14px 0 0; }
+}
+
 /* Faixas de conteúdo */
 .faixa { background: var(--chapa); border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); padding: 56px 0; }
 .solta { padding-top: 56px; padding-bottom: 56px; }
@@ -209,6 +227,7 @@ footer p { max-width: 60em; margin: 0 0 8px; }
       <p class="lead">O Sistema de Limpeza RestoClean X-10 foi validado por mais de 6.250 estabelecimentos de alimentação. É o método mais eficiente, com resultado em economia de mão de obra, de tempo e de produtos de limpeza.</p>
       <p class="itens">No tanque: caixas plásticas, panelas, grelhas, filtros de coifa, pratos e travessas com manchas e demais utensílios.</p>
       <a class="botao" href="#adesao">Quero ser parceiro</a>
+      <a class="ver" href="#video">Assistir ao vídeo</a>
     </div>
     <svg class="tanque" viewBox="0 0 300 330" role="img" aria-label="Animação: a panela suja entra no tanque de imersão, a gordura se solta e a panela sai limpa">
       <defs>
@@ -252,9 +271,27 @@ footer p { max-width: 60em; margin: 0 0 8px; }
     </svg>
   </section>
 
-  <section class="faixa">
-    <div class="coluna dupla">
+  <section class="filme" id="video" aria-labelledby="titulo-video">
+    <div class="coluna filme-grade">
+      <video controls playsinline preload="metadata" poster="video-x10-capa.jpg" width="720" height="1280" aria-describedby="texto-video">
+        <source src="video-x10.mp4" type="video/mp4">
+        Seu navegador não reproduz este vídeo. <a href="video-x10.mp4">Baixe o vídeo aqui</a>.
+      </video>
       <div>
+        <h2 id="titulo-video">Entenda a RestoClean X-10 em menos de 2 minutos</h2>
+        <p id="texto-video">Veja como a limpeza por imersão tira a gordura de panelas, grelhas e utensílios sem horas de esfregação no fim do turno.</p>
+        <div class="acoes">
+          <a class="botao" href="#adesao">Quero ser parceiro</a>
+          <a class="botao whats" href="https://wa.me/5511997805737?text=Ol%C3%A1!%20Vi%20o%20v%C3%ADdeo%20da%20RestoClean%20X-10%20pelo%20convite%20de%20parceria%20e%20quero%20saber%20mais." target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a>
+        </div>
+        <p class="tempo">Vídeo de 1 min 46 s.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa">
+    <div class="coluna">
+      <div style="max-width: 720px">
         <h2>O que muda na limpeza da cozinha</h2>
         <p>Por imersão, a gordura se solta no tanque com muito menos esfregação. A limpeza pesada deixa de depender de horas de trabalho no fim do turno.</p>
         <ul class="beneficios">
@@ -266,10 +303,6 @@ footer p { max-width: 60em; margin: 0 0 8px; }
             <div><b>Economia de produtos de limpeza</b><span>Menos desengraxante gasto em cada peça.</span></div></li>
         </ul>
       </div>
-      <figure class="destaque">
-        <iframe class="video" src="https://www.instagram.com/reel/CoVjWL9jqqs/embed" title="O conceito do Sistema de Limpeza RestoClean X-10" loading="lazy" allowfullscreen></iframe>
-        <figcaption>O conceito do Sistema RestoClean X-10, explicado em desenho.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -279,6 +312,8 @@ footer p { max-width: 60em; margin: 0 0 8px; }
       <p>Resultados reais em cozinhas que já usam a RestoClean.</p>
     </div>
     <div class="trilho" tabindex="0" aria-label="Vídeos da RestoClean">
+      <figure><iframe src="https://www.instagram.com/reel/CoVjWL9jqqs/embed" title="O conceito do Sistema de Limpeza RestoClean X-10" loading="lazy" allowfullscreen></iframe>
+        <figcaption><b>O conceito em desenho</b>O Sistema RestoClean X-10 explicado em poucos segundos.</figcaption></figure>
       <figure><iframe src="https://www.instagram.com/reel/DL58QVnMqdn/embed" title="Resultado da limpeza em uma hamburgueria" loading="lazy" allowfullscreen></iframe>
         <figcaption><b>Resultado numa hamburgueria</b>Grelhas do broiler e filtros de coifa limpos no tanque.</figcaption></figure>
       <figure><iframe src="https://www.instagram.com/reel/C4jsUFfsSak/embed" title="Depoimento de cliente hamburgueria" loading="lazy" allowfullscreen></iframe>
@@ -373,7 +408,7 @@ footer p { max-width: 60em; margin: 0 0 8px; }
 const SUPABASE_URL = "https://wdqlucvooagrjnztkphb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OleKOs9bUR9VQdmGN1qQ1w_ANFI_Liz";
 // WhatsApp da RestoClean para o botão "Falar agora" depois do envio (só números, com DDD). Vazio = botão escondido.
-const WHATSAPP_RESTOCLEAN = "";
+const WHATSAPP_RESTOCLEAN = "11997805737";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
 const so = (v) => (v || "").replace(/\D/g, "");
