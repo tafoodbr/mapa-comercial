@@ -77,6 +77,17 @@ h1 {
   .hero .ver { display: inline-block; margin: 14px 0 0; }
 }
 
+/* Perguntas frequentes */
+.faq { max-width: 820px; }
+.faq details { border-top: 1px solid var(--linha); }
+.faq details:last-of-type { border-bottom: 1px solid var(--linha); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 40px 18px 0; position: relative; font-weight: 700; font-size: 18px; font-variation-settings: "wdth" 108; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 6px; top: 12px; font-size: 28px; font-weight: 400; color: var(--imersao); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq summary:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.faq details p { margin: 0 0 18px; color: var(--cinza); max-width: 40em; }
+
 /* Faixas de conteúdo */
 .faixa { background: var(--chapa); border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); padding: 56px 0; }
 .solta { padding-top: 56px; padding-bottom: 56px; }
@@ -334,6 +345,22 @@ footer p { max-width: 60em; margin: 0 0 8px; }
       <li><b>A RestoClean chama você no WhatsApp</b><span>Para entender a sua cozinha e o volume operacional e passar as condições. Conte como é a sua operação: tipo, tamanho e necessidade.</span></li>
       <li><b>Você assina o contrato digital</b><span>O contrato chega no seu e-mail para assinar pelo celular, com o modelo de equipamento indicado para a sua operação.</span></li>
     </ol>
+  </section>
+
+  <section class="coluna solta" id="duvidas" aria-labelledby="titulo-faq">
+    <div class="faq">
+      <h2 id="titulo-faq">Perguntas frequentes</h2>
+      <details><summary>O equipamento é comprado ou alugado?</summary><p>É locação. Na locação você recebe o equipamento, o detergente X-10 para 30 dias, manutenção, treinamento da equipe e acompanhamento.</p></details>
+      <details><summary>O que significa “30 dias sem troca”?</summary><p>O detergente X-10 limpa por 30 dias sem precisar ser substituído. Depois de 30 dias, um técnico da RestoClean vai até o local, lava e limpa o equipamento e deixa o detergente preparado para mais 30 dias.</p></details>
+      <details><summary>O que posso colocar no tanque?</summary><p>Caixas plásticas, panelas, grelhas, filtros de coifa, pratos, travessas com manchas e demais utensílios.</p></details>
+      <details><summary>O que preciso ter na cozinha para instalar?</summary><p>Um pequeno espaço, um ralo no nível do piso e uma tomada 220 V de 20 A, com aterramento.</p></details>
+      <details><summary>O detergente é seguro?</summary><p>O detergente X-10 é biodegradável, certificado pela ANVISA e não contém soda cáustica. Além disso, deixa brilho nas peças de inox.</p></details>
+      <details><summary>Alguém acompanha depois da instalação?</summary><p>Sim. Todo mês um técnico da RestoClean vai até a sua cozinha, confere se está tudo certo, limpa o equipamento e deixa o detergente pronto para o próximo ciclo.</p></details>
+      <details><summary>Serve para cozinha pequena?</summary><p>Sim. A RestoClean também atende operações menores, e o modelo do equipamento é indicado de acordo com o tamanho e o volume da sua cozinha.</p></details>
+      <details><summary>Quanto custa?</summary><p>Os valores dependem do modelo indicado para a sua operação. A RestoClean passa as condições pelo WhatsApp, e o preço aparece no contrato.</p></details>
+      <details><summary>Qual é o prazo do contrato?</summary><p>O contrato é de 36 meses.</p></details>
+      <details><summary>Como assino?</summary><p>O contrato digital chega no seu e-mail para assinar pelo celular.</p></details>
+    </div>
   </section>
 
   <section class="boas-vindas" id="adesao">
