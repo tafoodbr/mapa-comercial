@@ -1039,30 +1039,42 @@ function blocoBlindagem(d) {
 }
 
 const URL_PARCERIA = "https://tafoodbr.github.io/mapa-comercial/parceria/?c=";
+// Link de parceria: cliente ativo e também quem já está no funil (prospect ou cancelado em reativação, menos Perdido).
+// Quem ainda não assinou ganha o mesmo desconto, guardado até assinar o próprio contrato.
+const emFunil = (d) => !!d.oportunidade_status && d.oportunidade_status !== "PERDIDO";
 function blocoParceria(d) {
-  if (d.status_local !== "ATIVO") return "";
-  const i = idk("P:" + d.chave_local);
+  const ativo = d.status_local === "ATIVO" || d.oportunidade_status === "GANHO";
+  if (!ativo && !emFunil(d)) return "";
+  const k = chaveDe(d), i = idk("P:" + k);
+  const regra = ativo
+    ? "O cliente indica amigos do segmento. A cada indicação que virar contrato, ele ganha 20% de desconto em uma mensalidade; 3 no mesmo ciclo deixam o mês grátis."
+    : "Mesmo antes de assinar, ele já pode indicar amigos do segmento. A cada indicação que virar contrato, ele ganha 20% de desconto em uma mensalidade (3 no mesmo ciclo deixam o mês grátis), lançado na primeira fatura depois que o contrato dele for assinado.";
   return `<div class="fu" style="margin-top:10px;border-left:4px solid #0a6b86">
     <b>Link de parceria</b>
-    <div class="sub">O cliente indica amigos do segmento. A cada indicação que virar contrato, ele ganha 20% de desconto em uma mensalidade; 3 no mesmo ciclo deixam o mês grátis.</div>
-    <button type="button" class="fantasma" style="width:100%;margin-top:6px" data-parceria="${esc(d.chave_local)}">Gerar e copiar link de parceria</button>
+    <div class="sub">${regra}</div>
+    <button type="button" class="fantasma" style="width:100%;margin-top:6px" data-parceria="${esc(k)}">Gerar e copiar link de parceria</button>
     <p class="aviso" id="parcmsg-${i}"></p></div>`;
 }
 
-async function gerarParceria(chave) {
-  const d = acharPorChave("L:" + chave) || {};
-  const msg = document.getElementById("parcmsg-" + idk("P:" + chave));
+async function gerarParceria(k) {
+  const d = acharPorChave(k) || {};
+  const ativo = d.status_local === "ATIVO" || d.oportunidade_status === "GANHO";
+  const msg = document.getElementById("parcmsg-" + idk("P:" + k));
   msg.textContent = "Gerando…";
-  const { data: codigo, error } = await db.rpc("link_parceiro", { p_chave_local: chave });
-  if (error) { msg.textContent = "Não foi possível gerar: " + error.message + " (falta rodar o SQL da indicação?)"; return; }
+  const [col, val] = alvo(k);
+  const { data: codigo, error } = col === "cnpj"
+    ? await db.rpc("link_parceiro_prospect", { p_cnpj: val })
+    : await db.rpc("link_parceiro", { p_chave_local: val });
+  if (error) { msg.textContent = "Não foi possível gerar: " + error.message + (col === "cnpj" ? " (falta rodar o SQL indicacao_5_prospects?)" : ""); return; }
   const link = URL_PARCERIA + codigo;
   const texto = `Olá! Seu link de parceria com a RestoClean está pronto: ${link}\n\n` +
-    `Mande para amigos e colegas do segmento. Quando alguém indicado por você assinar contrato com a RestoClean, você ganha 20% de desconto em uma mensalidade. Com 3 contratos no mesmo mês, a mensalidade sai de graça.`;
+    `Mande para amigos e colegas do segmento. Quando alguém indicado por você assinar contrato com a RestoClean, você ganha 20% de desconto em uma mensalidade. Com 3 contratos no mesmo mês, a mensalidade sai de graça.` +
+    (ativo ? "" : ` O desconto fica guardado e entra na sua primeira fatura depois que o seu contrato for assinado.`);
   let copiou = true;
   try { await navigator.clipboard.writeText(texto); } catch { copiou = false; }
   msg.innerHTML = `${copiou ? "Mensagem com o link copiada." : "Copie a mensagem abaixo."} Código <b>${esc(codigo)}</b>.
     <textarea readonly rows="5" style="width:100%;margin-top:6px">${esc(texto)}</textarea>
-    <a href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar ao cliente pelo WhatsApp</a>
+    <a href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
     · <a href="${link}" target="_blank" rel="noopener">Ver a página</a>`;
 }
 
@@ -1168,6 +1180,7 @@ function popupProspect(d, s) {
     ${blocoInstagram(d)}
     <p><a href="${rota}" target="_blank" rel="noopener">Abrir rota</a> · ${km(d.distancia_m)} daqui</p>
     ${funil}
+    ${blocoParceria(d)}
     ${blocoEditarNome(d)}
     ${blocoVisita(d)}
     ${blocoSituacao(d)}</div>`;
@@ -1708,7 +1721,8 @@ function exportarBlindagem() {
 // ---------- Indicações (programa de parceria) ----------
 const ROTULO_IND = { NOVA: "Nova", EM_CONTATO: "Em contato", CONTRATO_ASSINADO: "Contrato assinado", DESCARTADA: "Descartada" };
 let dadosIndicacoes = [];
-const parceiroDe = (r) => r.parceiros?.locais?.cliente || r.parceiros?.locais?.razao_social || r.codigo;
+const nomeProspect = (p) => p ? fantasia(p.nome_fantasia, p.razao_social) : "";
+const parceiroDe = (r) => r.parceiros?.locais?.cliente || r.parceiros?.locais?.razao_social || nomeProspect(r.parceiros?.prospects) || r.codigo;
 async function contarIndicacoes() {
   const { count } = await db.from("indicacoes").select("id", { count: "exact", head: true }).eq("status", "NOVA");
   $("n-ind").textContent = count ? `· ${count}` : "";
@@ -1716,10 +1730,13 @@ async function contarIndicacoes() {
 async function abrirIndicacoes() {
   $("folha-indicacoes").hidden = false;
   const el = $("lista-indicacoes");
-  const [{ data, error }, cfg] = await Promise.all([
-    db.from("indicacoes").select("*,parceiros(chave_local,locais(cliente,razao_social,vendedor))").order("criado_em", { ascending: false }),
+  const lista = (campos) => db.from("indicacoes").select(campos).order("criado_em", { ascending: false });
+  let [{ data, error }, cfg] = await Promise.all([
+    lista("*,parceiros(chave_local,cnpj,locais(cliente,razao_social,vendedor),prospects(nome_fantasia,razao_social))"),
     db.from("programa_indicacao").select("*").maybeSingle(),
   ]);
+  // Antes de rodar o SQL indicacao_5_prospects a coluna parceiros.cnpj não existe: cai na consulta antiga.
+  if (error) ({ data, error } = await lista("*,parceiros(chave_local,locais(cliente,razao_social,vendedor))"));
   if (error) { el.innerHTML = `<p class="erro">Não foi possível carregar: ${esc(error.message)}. Falta rodar o SQL da indicação?</p>`; return; }
   dadosIndicacoes = data || [];
   const limite = cfg.data?.limite_contratos ?? 100;
@@ -1766,13 +1783,13 @@ async function apurarIndicacoes() {
   dadosApuracao = data || [];
   const total = dadosApuracao.reduce((t, r) => t + Number(r.desconto_valor || 0), 0);
   el.innerHTML = `<div class="rolagem"><table class="tabela"><thead><tr><th>Parceiro</th><th>Contratos</th><th>Desconto</th><th>Mensalidade</th><th>Valor</th></tr></thead><tbody>
-    ${dadosApuracao.length ? dadosApuracao.map((r) => `<tr><td>${esc(r.parceiro)}</td><td>${r.contratos}</td><td>${r.desconto_pct}%</td><td>${brl(r.mensalidade_ativa)}</td><td>${brl(r.desconto_valor)}</td></tr>`).join("")
+    ${dadosApuracao.length ? dadosApuracao.map((r) => `<tr><td>${esc(r.parceiro)}</td><td>${r.contratos}</td><td>${r.desconto_pct}%</td><td>${r.mensalidade_ativa == null ? "ainda não é cliente" : brl(r.mensalidade_ativa)}</td><td>${r.desconto_valor == null ? "ao assinar" : brl(r.desconto_valor)}</td></tr>`).join("")
       : '<tr><td colspan="5" class="sub">Nenhum contrato assinado pelo programa nesse período.</td></tr>'}
-    </tbody></table></div><p class="sub">Total de descontos a lançar nas próximas faturas: <b>${brl(total)}</b>.
+    </tbody></table></div><p class="sub">Total de descontos a lançar nas próximas faturas: <b>${brl(total)}</b>.${dadosApuracao.some((r) => r.mensalidade_ativa == null) ? " Quem ainda não é cliente fica com o desconto guardado: lançar na primeira fatura depois que assinar." : ""}
     ${dadosApuracao.length ? '<button type="button" class="fantasma" id="ind-exp-apur">Exportar</button>' : ""}</p>`;
   const b = $("ind-exp-apur");
   if (b) b.onclick = () => baixarCSV("desconto_parceiros", dadosApuracao.map((r) => ({ parceiro: r.parceiro, vendedor: r.vendedor, codigo: r.codigo,
-    contratos: r.contratos, desconto_pct: r.desconto_pct, mensalidade: Number(r.mensalidade_ativa), desconto_valor: Number(r.desconto_valor) })));
+    contratos: r.contratos, desconto_pct: r.desconto_pct, mensalidade: r.mensalidade_ativa == null ? "" : Number(r.mensalidade_ativa), desconto_valor: r.desconto_valor == null ? "ao assinar" : Number(r.desconto_valor) })));
 }
 
 // ---------- Região (CEP5) e visitas com localização ----------
