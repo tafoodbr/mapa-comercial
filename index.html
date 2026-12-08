@@ -177,7 +177,7 @@ select.chip { padding-right: 8px; }
 <section id="app" hidden>
   <header>
     <img src="logo-64.png" alt="Vendas Atômicas" width="30" height="30" style="border-radius:50%;flex:none">
-    <h1>Mapa Comercial <small class="sub" style="font:500 11px var(--body)">v17.11-usu</small></h1>
+    <h1>Mapa Comercial <small class="sub" style="font:500 11px var(--body)">v08.12-busca</small></h1>
     <button class="fantasma destaque" id="btn-novo" type="button">+ Novo ponto</button>
     <nav class="acoes-topo" aria-label="Telas">
     <button class="fantasma" id="btn-follow" type="button">Follow-up <span id="n-follow"></span></button>
@@ -1552,11 +1552,36 @@ async function irPara(r) {
     if (estado.notaMin > 0) { estado.notaMin = 0; $("nota-min").value = "0"; }
     if (estado.categoria) { estado.categoria = ""; $("categoria").value = ""; }
   }
-  const g = r.tipo === "LOCAL" ? r.situacao : (r.situacao === "PROSPECT" ? "PROSPECT" : "OPORTUNIDADE");
-  if (!estado.filtros.has(g)) { estado.filtros.add(g); document.querySelector(`[data-st="${g}"]`)?.setAttribute("aria-pressed", "true"); }
-  await buscar(r.latitude, r.longitude, false);
-  const d = estado.dados.find((x) => r.tipo === "LOCAL" ? x.chave_local === r.chave : x.cnpj === r.chave);
-  if (d && d._m) { mapa.setView([d.latitude, d.longitude], 17); abrirFicha(d); }
+  if (estado.soNovos) { estado.soNovos = false; $("so-novos").checked = false; }
+  const ligar = (g) => { if (g && !estado.filtros.has(g)) { estado.filtros.add(g); document.querySelector(`[data-st="${g}"]`)?.setAttribute("aria-pressed", "true"); } };
+  ligar(r.tipo === "LOCAL" ? r.situacao : (r.situacao === "PROSPECT" ? "PROSPECT" : "OPORTUNIDADE"));
+  if (r.latitude == null || r.longitude == null) return fichaSemLocal(r);
+  try {
+    await buscar(r.latitude, r.longitude, false);
+    const d = estado.dados.find((x) => r.tipo === "LOCAL" ? x.chave_local === r.chave : x.cnpj === r.chave);
+    if (!d) return fichaSemLocal(r);
+    // o grupo real do ponto (reativação, blindagem, oportunidade…) pode ser outro e estar desligado nos filtros
+    if (!d._m) { ligar(grupo(d)); desenhar(); }
+    if (!d._m) return fichaSemLocal(r);
+    mapa.setView([d.latitude, d.longitude], 17); abrirFicha(d);
+  } catch (e) {
+    console.error(e);
+    fichaSemLocal(r, "Não foi possível abrir a ficha completa (" + (e && e.message || e) + ").");
+  }
+}
+// Quando o ponto não aparece no mapa (sem localização precisa ou fora da busca por raio), mostra o que a busca
+// achou em vez de não fazer nada.
+function fichaSemLocal(r, motivo) {
+  const s = r.tipo === "LOCAL" ? (STATUS[r.situacao] || STATUS.OUTROS) : (r.situacao === "PROSPECT" ? STATUS.PROSPECT : STATUS.OPORTUNIDADE);
+  const onde = [r.nome, r.endereco, r.bairro, r.cidade].filter(Boolean).join(" ");
+  fichaChave = null;
+  $("ficha-corpo").innerHTML = `<div style="display:grid;gap:6px">
+    <div style="display:flex;gap:8px;align-items:center"><span class="ponto" style="background:${s.cor}"></span><b>${esc(r.nome)}</b></div>
+    <span class="sub">${esc(r.tipo === "LOCAL" ? s.nome : "Prospect")} · ${esc(r.endereco)} · ${esc(r.bairro)}, ${esc(r.cidade)}</span>
+    <p class="aviso">${esc(motivo || "Este ponto está sem localização precisa no mapa, por isso a ficha completa não abre pela busca. Avise o Claude para corrigir a localização.")}</p>
+    <a href="https://www.google.com/maps/search/?api=1&query=${busca(onde)}" target="_blank" rel="noopener">Ver no Google Maps</a></div>`;
+  $("ficha").hidden = false;
+  if (marcaSel) { marcaSel.remove(); marcaSel = null; }
 }
 
 // ---------- Carteira por vendedor (visão de gestão) ----------
