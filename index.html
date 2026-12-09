@@ -947,9 +947,32 @@ function blocoFunil(d, rotuloAtivar, telefones, email) {
        <textarea id="anotx-${i}" rows="2" placeholder="Nova anotação: com quem falou, o que ficou combinado…"></textarea>
        <button type="button" class="fantasma" style="width:100%;margin-top:6px" data-anotar="${ke}">Salvar anotação</button>
        <ul class="hist" id="anot-${i}"><li class="sub">Carregando…</li></ul>`;
+  // Mudar a situação direto na ficha (antes só no Follow-up). Ganho deixa o ponto verde, como cliente ativo.
+  const situacao = ABERTOS.includes(d.oportunidade_status) ? `<div class="duas" style="align-items:end;margin-top:6px">
+       <label>Mudar situação <select id="sit-${i}">
+         <option value="">Escolha…</option>
+         ${d.oportunidade_status !== "EM_NEGOCIACAO" ? '<option value="EM_NEGOCIACAO">Em negociação (adesão)</option>' : ""}
+         <option value="GANHO">Ganho: virou cliente ativo</option>
+         <option value="PERDIDO">Perdido</option></select></label>
+       <button type="button" class="fantasma" data-sit="${ke}">Salvar situação</button></div>
+       <p class="aviso" id="sitmsg-${i}"></p>` : "";
   return `<p><b>${rotuloStatus}</b>${d.oportunidade_status === "ATIVADO" ? " em " + dataBR(d.ativado_em) : ""}</p>${d.observacao ? `<p class="aviso">${esc(d.observacao)}</p>` : ""}
+       ${situacao}
        ${anot}
        ${["ATIVADO", "PROPOSTA_ENVIADA"].includes(d.oportunidade_status) ? envio : ""}`;
+}
+
+async function mudarSituacaoFicha(b) {
+  const k = b.dataset.sit, i = idk(k), novo = document.getElementById("sit-" + i).value, msg = document.getElementById("sitmsg-" + i);
+  if (!novo) { msg.textContent = "Escolha a nova situação."; return; }
+  b.disabled = true; msg.textContent = "Salvando…";
+  const { error } = await filtrar(db.from("oportunidades").update({ status: novo, atualizado_em: new Date().toISOString() }), k);
+  b.disabled = false;
+  if (error) { msg.textContent = "Não foi possível salvar: " + error.message; return; }
+  if (k.startsWith("B:")) carregarBlindagem();
+  const d = acharPorChave(k) || acharPorChave(k.replace(/^B:/, "L:"));
+  if (d) { d.oportunidade_status = novo; desenhar(); if (d._m) abrirFicha(d); }
+  contarFollow();
 }
 
 function blocoProva(d) {
@@ -1230,6 +1253,7 @@ async function ativarPeloBotao(e) {
   if (e.target.closest("[data-venc]")) return salvarVencimento(e.target.closest("[data-venc]"));
   if (e.target.closest("[data-renomear]")) return renomearProspect(e.target.closest("[data-renomear]").dataset.renomear);
   if (e.target.closest("[data-visita]")) return registrarVisita(e.target.closest("[data-visita]").dataset.visita);
+  if (e.target.closest("[data-sit]")) return mudarSituacaoFicha(e.target.closest("[data-sit]"));
   if (e.target.closest("[data-parceria]")) return gerarParceria(e.target.closest("[data-parceria]").dataset.parceria);
   if (e.target.closest("[data-docusign]")) return pedirEnvelope(e.target.closest("[data-docusign]").dataset.docusign);
   if (e.target.closest("[data-bl-mapa]")) return verBlindagemNoMapa(e.target.closest("[data-bl-mapa]").dataset.blMapa);
