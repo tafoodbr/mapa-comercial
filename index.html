@@ -1067,9 +1067,13 @@ const URL_PARCERIA = "https://tafoodbr.github.io/mapa-comercial/parceria/?c=";
 const emFunil = (d) => !!d.oportunidade_status && d.oportunidade_status !== "PERDIDO";
 function blocoParceria(d) {
   const ativo = d.status_local === "ATIVO" || d.oportunidade_status === "GANHO";
-  if (!ativo && !emFunil(d)) return "";
+  // Ponto "Outros" (equipamento próprio, somente venda…): só administrador ou gestor libera, caso a caso.
+  const liberavel = d.tipo === "LOCAL" && d.status_local === "OUTROS" && ["ADMIN", "GESTOR"].includes(meuCadastro?.perfil);
+  if (!ativo && !emFunil(d) && !liberavel) return "";
   const k = chaveDe(d), i = idk("P:" + k);
-  const regra = ativo
+  const regra = liberavel && !emFunil(d)
+    ? "Cliente fora de contrato ativo (ex.: equipamento próprio). Só administrador ou gestor vê este botão. A cada indicação que virar contrato, ele ganha 1 pacote de 6 kg do detergente RestoClean X-10."
+    : ativo
     ? "O cliente indica amigos do segmento. A cada indicação que virar contrato, ele ganha 20% de desconto em uma mensalidade; 3 no mesmo ciclo deixam o mês grátis."
     : "Mesmo antes de assinar, ele já pode indicar amigos do segmento. A cada indicação que virar contrato, ele ganha 20% de desconto em uma mensalidade (3 no mesmo ciclo deixam o mês grátis), lançado na primeira fatura depois que o contrato dele for assinado.";
   return `<div class="fu" style="margin-top:10px;border-left:4px solid #0a6b86">
@@ -1091,8 +1095,10 @@ async function gerarParceria(k) {
   if (error) { msg.textContent = "Não foi possível gerar: " + error.message + (col === "cnpj" ? " (falta rodar o SQL indicacao_5_prospects?)" : ""); return; }
   const link = URL_PARCERIA + codigo;
   const texto = `Olá! Seu link de parceria com a RestoClean está pronto: ${link}\n\n` +
-    `Mande para amigos e colegas do segmento. Quando alguém indicado por você assinar contrato com a RestoClean, você ganha 20% de desconto em uma mensalidade. Com 3 contratos no mesmo mês, a mensalidade sai de graça.` +
-    (ativo ? "" : ` O desconto fica guardado e entra na sua primeira fatura depois que o seu contrato for assinado.`);
+    (d.status_local === "OUTROS" && !emFunil(d)
+      ? `Mande para amigos e colegas do segmento. Quando alguém indicado por você assinar contrato com a RestoClean, você ganha 1 pacote de 6 kg do detergente RestoClean X-10.`
+      : `Mande para amigos e colegas do segmento. Quando alguém indicado por você assinar contrato com a RestoClean, você ganha 20% de desconto em uma mensalidade. Com 3 contratos no mesmo mês, a mensalidade sai de graça.`) +
+    (ativo || d.status_local === "OUTROS" ? "" : ` O desconto fica guardado e entra na sua primeira fatura depois que o seu contrato for assinado.`);
   let copiou = true;
   try { await navigator.clipboard.writeText(texto); } catch { copiou = false; }
   msg.innerHTML = `${copiou ? "Mensagem com o link copiada." : "Copie a mensagem abaixo."} Código <b>${esc(codigo)}</b>.
@@ -1807,9 +1813,9 @@ async function apurarIndicacoes() {
   dadosApuracao = data || [];
   const total = dadosApuracao.reduce((t, r) => t + Number(r.desconto_valor || 0), 0);
   el.innerHTML = `<div class="rolagem"><table class="tabela"><thead><tr><th>Parceiro</th><th>Contratos</th><th>Desconto</th><th>Mensalidade</th><th>Valor</th></tr></thead><tbody>
-    ${dadosApuracao.length ? dadosApuracao.map((r) => `<tr><td>${esc(r.parceiro)}</td><td>${r.contratos}</td><td>${r.desconto_pct}%</td><td>${r.mensalidade_ativa == null ? "ainda não é cliente" : brl(r.mensalidade_ativa)}</td><td>${r.desconto_valor == null ? "ao assinar" : brl(r.desconto_valor)}</td></tr>`).join("")
+    ${dadosApuracao.length ? dadosApuracao.map((r) => `<tr><td>${esc(r.parceiro)}</td><td>${r.contratos}</td><td>${r.desconto_pct}%</td><td>${r.mensalidade_ativa == null ? "sem mensalidade ativa" : brl(r.mensalidade_ativa)}</td><td>${r.desconto_valor == null ? "ao assinar / X-10 6 kg" : brl(r.desconto_valor)}</td></tr>`).join("")
       : '<tr><td colspan="5" class="sub">Nenhum contrato assinado pelo programa nesse período.</td></tr>'}
-    </tbody></table></div><p class="sub">Total de descontos a lançar nas próximas faturas: <b>${brl(total)}</b>.${dadosApuracao.some((r) => r.mensalidade_ativa == null) ? " Quem ainda não é cliente fica com o desconto guardado: lançar na primeira fatura depois que assinar." : ""}
+    </tbody></table></div><p class="sub">Total de descontos a lançar nas próximas faturas: <b>${brl(total)}</b>.${dadosApuracao.some((r) => r.mensalidade_ativa == null) ? " Sem mensalidade ativa: prospect fica com o desconto guardado até assinar; equipamento próprio ganha 1 pacote de 6 kg de X-10 por contrato." : ""}
     ${dadosApuracao.length ? '<button type="button" class="fantasma" id="ind-exp-apur">Exportar</button>' : ""}</p>`;
   const b = $("ind-exp-apur");
   if (b) b.onclick = () => baixarCSV("desconto_parceiros", dadosApuracao.map((r) => ({ parceiro: r.parceiro, vendedor: r.vendedor, codigo: r.codigo,
