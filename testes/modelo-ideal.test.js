@@ -1,4 +1,4 @@
-const M = require(process.argv[2]);
+const M = require(process.argv[2] || require("path").join(__dirname, "../parceria/modelo-ideal.js"));
 const casos = [
   ["1. Hamburgueria 220, grelhas+coifa+GN, peça 60x30x5, espaço 180x200", { segmento:"hamburgueria", refeicoes:220, utensilios:["grelhas","coifa","gn"], peca:[600,300,50], espaco:{comprimento:1800, profundidade:2000} }, r => r.principal?.m.nome==="M-130" && r.alternativa?.m.nome==="M-100H", "M-130 / alt. M-100H"],
   ["2. Padaria 250, assadeiras, sem medidas", { segmento:"padaria", refeicoes:250, utensilios:["assadeiras"] }, r => r.principal?.m.nome==="M-100H", "M-100H"],
