@@ -212,6 +212,47 @@ footer p { max-width: 60em; margin: 0 0 8px; }
 @keyframes crosta-suave { 0%, 15% { opacity: 1; } 50%, 85% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes brilho-suave { 0%, 45% { opacity: 0; } 60%, 80% { opacity: 1; } 95%, 100% { opacity: 0; } }
 
+/* Filtro "Modelo ideal" */
+.modelo-intro { max-width: 720px; }
+.filtro, .lead-form { margin-top: 26px; }
+.filtro fieldset { border: 0; border-top: 1px solid var(--linha); margin: 0; padding: 22px 0 8px; }
+.filtro legend { font-weight: 800; font-size: 19px; font-variation-settings: "wdth" 108; padding: 0; margin-bottom: 12px; display: flex; gap: 10px; align-items: baseline; }
+.filtro legend span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--imersao); color: #fff; font-size: 15px; flex: none; }
+.filtro legend small { font-weight: 400; color: var(--cinza); }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.opcoes label { margin: 0; font-weight: 600; }
+.opcoes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opcoes label span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--linha); border-radius: 22px; background: var(--aco); cursor: pointer; }
+.opcoes input:checked + span { background: var(--imersao); border-color: var(--imersao); color: #fff; }
+.opcoes input:focus-visible + span { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.ou { color: var(--cinza); font-size: 15px; margin: 4px 0 10px; }
+.trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 16px; }
+.marca-check { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.marca-check input { width: 20px; height: 20px; accent-color: var(--imersao); }
+.filtro > .botao { margin-top: 18px; }
+.filtro input[type=text], .lead-form input { max-width: 100%; }
+.resultado { margin-top: 34px; }
+.resultado:focus { outline: none; }
+.cartoes { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: start; }
+.cartao { background: var(--aco); border: 1px solid var(--linha); border-radius: 10px; padding: 22px; }
+.cartao.principal { border: 2px solid var(--imersao); }
+.cartao .rotulo { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--imersao); margin: 0; }
+.cartao h3 { margin: 2px 0 10px; font-size: clamp(30px, 4vw, 42px); font-variation-settings: "wdth" 125; line-height: 1; }
+.cartao ul { margin: 0 0 14px; padding-left: 20px; }
+.cartao dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 14px; font-size: 15px; }
+.cartao dt { color: var(--cinza); }
+.cartao dd { margin: 0; font-weight: 600; }
+.cesto-svg { width: 100%; max-width: 360px; display: block; }
+.cesto-svg .cesto { fill: var(--espuma); stroke: var(--imersao); stroke-width: 2; }
+.cesto-svg .peca { fill: var(--ambar); fill-opacity: .55; stroke: var(--ambar); stroke-width: 2; }
+.cesto-svg text { fill: var(--cinza); font-size: 13px; font-family: inherit; }
+.legenda-cesto { font-size: 14px; color: var(--cinza); margin: 6px 0 0; }
+.lead-form { background: var(--aco); border: 1px solid var(--linha); border-radius: 10px; padding: 24px; margin-top: 22px; }
+.lead-form h3 { margin: 0 0 4px; font-size: 22px; font-variation-settings: "wdth" 112; }
+.lead-form > p { margin: 0 0 16px; color: var(--cinza); }
+#lead-ok { margin-top: 22px; }
+@media (max-width: 820px) { .cartoes { grid-template-columns: 1fr; } }
+
 @media (max-width: 820px) {
   body { font-size: 16px; }
   .hero, .dupla, .form-area { grid-template-columns: 1fr; gap: 28px; }
@@ -347,6 +388,84 @@ footer p { max-width: 60em; margin: 0 0 8px; }
     </ol>
   </section>
 
+  <section class="faixa" id="modelo" aria-labelledby="titulo-modelo">
+    <div class="coluna">
+      <div class="modelo-intro">
+        <h2 id="titulo-modelo">Descubra o modelo ideal para a sua cozinha</h2>
+        <p>Responda em 2 minutos. O filtro cruza o tamanho da sua operação, os seus utensílios e o espaço da cozinha com as medidas de cada equipamento RestoClean.</p>
+      </div>
+      <form id="filtro" class="filtro" novalidate>
+        <fieldset>
+          <legend><span>1</span> Qual é o seu segmento?</legend>
+          <div class="opcoes" id="f-segmento"></div>
+          <span class="dica" id="dica-segmento"></span>
+        </fieldset>
+        <fieldset>
+          <legend><span>2</span> Tamanho da operação</legend>
+          <label>Refeições por dia <small>(se souber)</small>
+            <input type="text" id="f-refeicoes" inputmode="numeric" placeholder="Ex.: 250"></label>
+          <p class="ou">Não sabe? Em relação a outros do seu segmento, o seu negócio é:</p>
+          <div class="opcoes" id="f-porte"></div>
+          <span class="dica" id="dica-porte"></span>
+        </fieldset>
+        <fieldset>
+          <legend><span>3</span> O seu estabelecimento tem muita variedade de utensílios?</legend>
+          <div class="opcoes" id="f-variedade"></div>
+        </fieldset>
+        <fieldset>
+          <legend><span>4</span> Quais utensílios fazem parte da sua rotina?</legend>
+          <div class="opcoes multipla" id="f-utensilios"></div>
+        </fieldset>
+        <fieldset>
+          <legend><span>5</span> Maior peça que vai no tanque <small>(opcional)</small></legend>
+          <p class="ou">Meça com uma trena a maior peça que você precisa lavar.</p>
+          <div class="trio">
+            <label>Comprimento (cm)<input type="text" id="f-peca-c" inputmode="decimal"></label>
+            <label>Largura (cm)<input type="text" id="f-peca-l" inputmode="decimal"></label>
+            <label>Altura (cm)<input type="text" id="f-peca-a" inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><span>6</span> Espaço na cozinha <small>(opcional)</small></legend>
+          <div class="trio">
+            <label>Comprimento livre na parede (cm)<input type="text" id="f-esp-c" inputmode="decimal"></label>
+            <label>Profundidade livre, contando o corredor (cm)<input type="text" id="f-esp-p" inputmode="decimal"></label>
+          </div>
+          <p class="ou">O operador trabalha de frente para o equipamento e precisa de pelo menos 1 metro livre à frente.</p>
+          <label class="marca-check"><input type="checkbox" id="f-sob"> Vai ficar debaixo da bancada</label>
+          <label id="f-sob-altura" hidden>Altura livre debaixo da bancada (cm)<input type="text" id="f-alt" inputmode="decimal"></label>
+        </fieldset>
+        <fieldset>
+          <legend><span>7</span> Preferências</legend>
+          <p class="ou">Como você prefere elevar o cesto?</p>
+          <div class="opcoes" id="f-elevacao"></div>
+          <label class="marca-check"><input type="checkbox" id="f-talha"> Quero talha (ajuda manual para elevar o cesto)</label>
+        </fieldset>
+        <button class="botao" type="submit">Ver o modelo ideal</button>
+      </form>
+
+      <div id="resultado" class="resultado" hidden tabindex="-1" aria-live="polite"></div>
+
+      <form id="lead" class="lead-form" hidden novalidate>
+        <h3>Receba esta indicação no WhatsApp</h3>
+        <p>A RestoClean confere as medidas com você e passa as condições.</p>
+        <div class="trio">
+          <label>Nome<input type="text" id="l-nome" autocomplete="name" required><span class="dica" id="dica-l-nome"></span></label>
+          <label>WhatsApp com DDD<input type="tel" id="l-whats" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" required><span class="dica" id="dica-l-whats"></span></label>
+          <label>Estabelecimento <small>(opcional)</small><input type="text" id="l-estab" autocomplete="organization"></label>
+          <label>Cidade <small>(opcional)</small><input type="text" id="l-cidade" autocomplete="address-level2"></label>
+        </div>
+        <button class="botao" type="submit" id="l-enviar">Quero receber</button>
+        <p class="aviso-form" id="l-aviso" role="status" aria-live="polite"></p>
+      </form>
+      <div class="estado ok" id="lead-ok" hidden tabindex="-1">
+        <h3>Recebemos!</h3>
+        <p>A RestoClean vai chamar você no WhatsApp para confirmar as medidas. Se quiser seguir com a parceria agora, preencha a adesão logo abaixo.</p>
+        <p><a class="botao" href="#adesao">Ir para a adesão</a></p>
+      </div>
+    </div>
+  </section>
+
   <section class="coluna solta" id="duvidas" aria-labelledby="titulo-faq">
     <div class="faq">
       <h2 id="titulo-faq">Perguntas frequentes</h2>
@@ -430,6 +549,7 @@ footer p { max-width: 60em; margin: 0 0 8px; }
   </div>
 </footer>
 
+<script src="modelo-ideal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const SUPABASE_URL = "https://wdqlucvooagrjnztkphb.supabase.co";
@@ -574,6 +694,174 @@ const fecharTela = () => { $("tela").close(); };
 $("tela-fechar").onclick = fecharTela;
 $("tela").addEventListener("close", () => { $("tela-video").src = "about:blank"; });
 $("tela").addEventListener("click", (e) => { if (e.target.classList.contains("tela-caixa")) fecharTela(); });
+
+// ===== Filtro "Modelo ideal" =====
+// Link do Apps Script da planilha Google (passo a passo em apps-script/modelo-ideal.gs). Vazio = o lead segue pelo WhatsApp.
+const PLANILHA_LEADS_URL = "";
+(function () {
+  const MI = window.ModeloIdeal; if (!MI) return;
+  const SEGMENTOS = { restaurante: "Restaurante", padaria: "Padaria", hamburgueria: "Hamburgueria", churrascaria: "Churrascaria",
+    bistro: "Bistrô / lanchonete", bolos: "Casa de bolos", acougue: "Açougue", hortifruti: "Hortifrúti", industria: "Indústria / central de produção" };
+  const PORTES = { pequeno: "Pequeno", medio: "Médio", grande: "Grande" };
+  const VARIEDADES = { pouca: "Pouca", media: "Média", grande: "Grande" };
+  const ELEVACAO = { manual: "Manual, pelas hastes", eletrica: "Elétrica (o equipamento eleva sozinho)" };
+  const ROT_UT = { gn: "GN's", panelas: "Panelas grandes", coifa: "Filtros de coifa", grelhas: "Grelhas (char broiler / parrilla)",
+    assadeiras: "Assadeiras", flv: "Caixas plásticas FLV (hortifrúti)", espetos: "Espetos", tabuas: "Tábuas de corte",
+    fritura: "Cestos de fritura", pequenos: "Espátulas e utensílios pequenos" };
+  const NOME_PORTE = { P: "pequeno", M: "médio", G: "grande", GG: "muito grande" };
+
+  function opcoes(id, mapa, tipo, padrao) {
+    const box = $(id);
+    for (const [v, t] of Object.entries(mapa)) {
+      const l = document.createElement("label");
+      const i = Object.assign(document.createElement("input"), { type: tipo, name: id, value: v, checked: v === padrao });
+      l.append(i, Object.assign(document.createElement("span"), { textContent: t }));
+      box.append(l);
+    }
+  }
+  opcoes("f-segmento", SEGMENTOS, "radio");
+  opcoes("f-porte", PORTES, "radio");
+  opcoes("f-variedade", VARIEDADES, "radio", "media");
+  opcoes("f-utensilios", ROT_UT, "checkbox");
+  opcoes("f-elevacao", ELEVACAO, "radio", "manual");
+
+  const marcado = (id) => document.querySelector(`input[name="${id}"]:checked`)?.value || "";
+  const num = (id) => { const v = parseFloat(($(id).value || "").replace(",", ".")); return v > 0 ? v : 0; };
+  const cm = (mm) => (mm / 10).toLocaleString("pt-BR");
+  const medida = (a) => a.map(cm).join(" × ") + " cm";
+  $("f-refeicoes").addEventListener("input", (e) => { e.target.value = so(e.target.value); });
+  $("f-sob").addEventListener("change", (e) => { $("f-sob-altura").hidden = !e.target.checked; });
+
+  let ultimo = null; // { dados, resultado }
+
+  function lerDados() {
+    const peca = [num("f-peca-c"), num("f-peca-l"), num("f-peca-a")].map((v) => v * 10);
+    return {
+      segmento: marcado("f-segmento"),
+      refeicoes: parseInt($("f-refeicoes").value, 10) || 0,
+      porteNicho: marcado("f-porte"),
+      variedade: marcado("f-variedade"),
+      utensilios: [...document.querySelectorAll('input[name="f-utensilios"]:checked')].map((i) => i.value),
+      peca: peca.every((v) => v > 0) ? peca : null,
+      espaco: { comprimento: num("f-esp-c") * 10, profundidade: num("f-esp-p") * 10, sobBancada: $("f-sob").checked, alturaLivre: num("f-alt") * 10 },
+      eletrica: marcado("f-elevacao") === "eletrica",
+      talha: $("f-talha").checked,
+    };
+  }
+
+  // Desenho do cesto visto de cima, com a peça do lead dentro (girada para caber, se preciso).
+  function desenhoCesto(m, peca) {
+    const NS = "http://www.w3.org/2000/svg";
+    const [cc, cl] = m.cesto, M = 30, W = cc + 2 * M, H = cl + 2 * M;
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H + 40}`); svg.setAttribute("class", "cesto-svg");
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `Cesto do ${m.nome} visto de cima`);
+    const r = (x, y, w, h, cls) => { const e = document.createElementNS(NS, "rect"); Object.entries({ x, y, width: w, height: h, class: cls, rx: 6 }).forEach(([k, v]) => e.setAttribute(k, v)); svg.append(e); };
+    r(M, M, cc, cl, "cesto");
+    const pos = peca && MI.encaixe(m, peca);
+    if (pos) {
+      const maior = Math.max(pos[0], pos[1]), menor = Math.min(pos[0], pos[1]);
+      const [pw, ph] = cc >= cl ? [maior, menor] : [menor, maior];
+      r(M + (cc - pw) / 2, M + (cl - ph) / 2, pw, ph, "peca");
+    }
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", M); t.setAttribute("y", H + 26); t.style.fontSize = Math.max(28, W / 22) + "px";
+    t.textContent = `Cesto ${cm(cc)} × ${cm(cl)} cm`; svg.append(t);
+    return svg;
+  }
+
+  function cartao(item, rotulo, d, classe) {
+    const m = item.m, c = document.createElement("div"); c.className = "cartao " + classe;
+    c.append(Object.assign(document.createElement("p"), { className: "rotulo", textContent: rotulo }),
+             Object.assign(document.createElement("h3"), { textContent: m.nome }));
+    const ul = document.createElement("ul");
+    for (const t of [...new Set(item.motivos)]) ul.append(Object.assign(document.createElement("li"), { textContent: t }));
+    if (item.motivos.length) c.append(ul);
+    const dl = document.createElement("dl");
+    const linhas = [
+      ["Cesto (útil)", medida(m.cesto)],
+      ["Equipamento", medida(m.ext) + (m.alturaAberto ? ` (${cm(m.alturaAberto)} cm aberto)` : "")],
+      ["Elevação do cesto", m.eletrico ? "elétrica" : m.talha ? "manual, com talha" : "manual"],
+      ["Debaixo da bancada", m.sob ? "pode" : "não"],
+      ["Porte", NOME_PORTE[m.porte]],
+    ];
+    for (const [k, v] of linhas) dl.append(Object.assign(document.createElement("dt"), { textContent: k }), Object.assign(document.createElement("dd"), { textContent: v }));
+    c.append(dl, desenhoCesto(m, d.peca));
+    const pos = d.peca && MI.encaixe(m, d.peca);
+    if (pos) c.append(Object.assign(document.createElement("p"), { className: "legenda-cesto",
+      textContent: "Em laranja, a sua maior peça dentro do cesto" + (pos[2] > m.cesto[2] ? `, em pé (${cm(pos[2])} cm de altura; o tanque tem ${cm(MI.alturaTanque(m))} cm por dentro).` : ".") }));
+    return c;
+  }
+
+  $("filtro").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = lerDados();
+    $("dica-segmento").textContent = d.segmento ? "" : "Escolha o seu segmento.";
+    $("dica-porte").textContent = d.refeicoes || d.porteNicho ? "" : "Informe as refeições por dia ou escolha pequeno, médio ou grande.";
+    $("dica-segmento").classList.toggle("erro", !d.segmento); $("dica-porte").classList.toggle("erro", !(d.refeicoes || d.porteNicho));
+    if (!d.segmento || !(d.refeicoes || d.porteNicho)) { (d.segmento ? $("f-refeicoes") : $("f-segmento").querySelector("input")).focus(); return; }
+    const r = MI.recomendar(d); ultimo = { d, r };
+    const box = $("resultado"); box.innerHTML = "";
+    if (!r.principal) {
+      const c = Object.assign(document.createElement("div"), { className: "cartao principal" });
+      c.append(Object.assign(document.createElement("p"), { className: "rotulo", textContent: "Resultado" }),
+               Object.assign(document.createElement("h3"), { textContent: "Precisamos conversar" }),
+               Object.assign(document.createElement("p"), { textContent: "Com essas medidas, nenhum modelo padrão atende sozinho. Deixe o seu contato e a RestoClean estuda a melhor solução com você." }));
+      box.append(c);
+    } else {
+      const g = Object.assign(document.createElement("div"), { className: "cartoes" });
+      g.append(cartao(r.principal, "Modelo ideal para você", d, "principal"));
+      if (r.alternativa) g.append(cartao(r.alternativa, "Alternativa", d, "alternativa"));
+      box.append(g);
+    }
+    box.hidden = false; $("lead").hidden = false; $("lead-ok").hidden = true;
+    box.scrollIntoView({ behavior: "smooth", block: "start" }); box.focus({ preventScroll: true });
+  });
+
+  $("l-whats").addEventListener("input", (e) => { e.target.value = mascaraTel(e.target.value); });
+  const dicaLead = (id, msg) => { $(id).setAttribute("aria-invalid", msg ? "true" : "false"); const s = $("dica-" + id); s.textContent = msg; s.classList.toggle("erro", !!msg); return !msg; };
+
+  $("lead").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nome = $("l-nome").value.trim().replace(/\s+/g, " ");
+    const ok = [dicaLead("l-nome", nome.length < 2 ? "Escreva o seu nome." : ""),
+                dicaLead("l-whats", [10, 11].includes(so($("l-whats").value).length) ? "" : "Digite o WhatsApp com DDD.")].every(Boolean);
+    if (!ok || !ultimo) { $("lead").querySelector("[aria-invalid=true]")?.focus(); return; }
+    const { d, r } = ultimo;
+    const campos = {
+      nome, whatsapp: so($("l-whats").value), estabelecimento: $("l-estab").value.trim(), cidade: $("l-cidade").value.trim(),
+      segmento: SEGMENTOS[d.segmento] || "", porte: r.porte ? NOME_PORTE[r.porte] : "", refeicoes_dia: d.refeicoes || "",
+      porte_no_nicho: PORTES[d.porteNicho] || "", variedade: VARIEDADES[d.variedade] || "",
+      utensilios: d.utensilios.map((u) => ROT_UT[u]).join(", "),
+      maior_peca_cm: d.peca ? d.peca.map(cm).join(" x ") : "",
+      espaco: [d.espaco.comprimento ? "comprimento " + cm(d.espaco.comprimento) + " cm" : "", d.espaco.profundidade ? "profundidade " + cm(d.espaco.profundidade) + " cm" : "",
+               d.espaco.sobBancada ? "debaixo da bancada" + (d.espaco.alturaLivre ? " (altura " + cm(d.espaco.alturaLivre) + " cm)" : "") : ""].filter(Boolean).join("; "),
+      preferencias: [d.eletrica ? "elevação elétrica" : "elevação manual", d.talha ? "quer talha" : ""].filter(Boolean).join("; "),
+      modelo_principal: r.principal?.m.nome || "Precisamos conversar", alternativa: r.alternativa?.m.nome || "",
+      codigo_parceria: codigo, parceiro,
+    };
+    const b = $("l-enviar"); b.disabled = true; b.textContent = "Enviando…"; $("l-aviso").textContent = "";
+    let enviado = false;
+    if (PLANILHA_LEADS_URL) {
+      try { await fetch(PLANILHA_LEADS_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams(campos) }); enviado = true; } catch { enviado = false; }
+    }
+    b.disabled = false; b.textContent = "Quero receber";
+    // Leva os dados para o formulário de adesão, se ainda estiver vazio.
+    if (!$("nome").value) $("nome").value = nome;
+    if (!$("whats").value) $("whats").value = $("l-whats").value;
+    if (!$("estab").value && campos.estabelecimento) $("estab").value = campos.estabelecimento;
+    const msg = `Olá! Fiz o filtro de modelo ideal no site da RestoClean. Sou ${nome}${campos.estabelecimento ? ", do " + campos.estabelecimento : ""}${campos.cidade ? " (" + campos.cidade + ")" : ""}. Segmento: ${campos.segmento}. Modelo indicado: ${campos.modelo_principal}${campos.alternativa ? " (alternativa " + campos.alternativa + ")" : ""}.`;
+    const wa = `https://wa.me/55${WHATSAPP_RESTOCLEAN}?text=${encodeURIComponent(msg)}`;
+    if (!enviado) {
+      $("l-aviso").className = "aviso-form";
+      $("l-aviso").innerHTML = "";
+      $("l-aviso").append("Toque para enviar a indicação pelo WhatsApp: ", Object.assign(document.createElement("a"), { href: wa, target: "_blank", rel: "noopener", textContent: "abrir o WhatsApp" }));
+      window.open(wa, "_blank", "noopener");
+      return;
+    }
+    $("lead").hidden = true; $("lead-ok").hidden = false; $("lead-ok").focus();
+  });
+})();
 
 iniciar();
 </script>
