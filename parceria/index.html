@@ -758,8 +758,9 @@ const PLANILHA_LEADS_URL = "";
     svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `Cesto do ${m.nome} visto de cima`);
     const r = (x, y, w, h, cls) => { const e = document.createElementNS(NS, "rect"); Object.entries({ x, y, width: w, height: h, class: cls, rx: 6 }).forEach(([k, v]) => e.setAttribute(k, v)); svg.append(e); };
     r(M, M, cc, cl, "cesto");
-    if (peca) {
-      const maior = Math.max(peca[0], peca[1]), menor = Math.min(peca[0], peca[1]);
+    const pos = peca && MI.encaixe(m, peca);
+    if (pos) {
+      const maior = Math.max(pos[0], pos[1]), menor = Math.min(pos[0], pos[1]);
       const [pw, ph] = cc >= cl ? [maior, menor] : [menor, maior];
       r(M + (cc - pw) / 2, M + (cl - ph) / 2, pw, ph, "peca");
     }
@@ -786,7 +787,9 @@ const PLANILHA_LEADS_URL = "";
     ];
     for (const [k, v] of linhas) dl.append(Object.assign(document.createElement("dt"), { textContent: k }), Object.assign(document.createElement("dd"), { textContent: v }));
     c.append(dl, desenhoCesto(m, d.peca));
-    if (d.peca) c.append(Object.assign(document.createElement("p"), { className: "legenda-cesto", textContent: "Em laranja, a sua maior peça dentro do cesto." }));
+    const pos = d.peca && MI.encaixe(m, d.peca);
+    if (pos) c.append(Object.assign(document.createElement("p"), { className: "legenda-cesto",
+      textContent: "Em laranja, a sua maior peça dentro do cesto" + (pos[2] > m.cesto[2] ? `, em pé (${cm(pos[2])} cm de altura; o tanque tem ${cm(MI.alturaTanque(m))} cm por dentro).` : ".") }));
     return c;
   }
 

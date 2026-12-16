@@ -49,14 +49,26 @@
     return null;
   }
 
+  // Altura interna do tanque (mm). Confirmado pelo Fábio em 16/12/2026: a peça pode ficar em pé no tanque
+  // (ex.: filtro de coifa 79 x 60 x 5 cm no M-100H: 79 no comprimento, 5 na largura, 60 na altura).
+  const ALTURA_TANQUE = { "M-100H": 690, "E-270": 700, "M-100": 890, "M-600": 848 };
+  const alturaTanque = (m) => ALTURA_TANQUE[m.nome] ?? ALTURA_TANQUE[m.familia] ?? 650;
+
+  // Procura uma posição (girando a peça em qualquer sentido) em que ela caiba:
+  // comprimento e largura dentro do fundo do cesto, altura até a altura interna do tanque.
+  // Devolve [comprimento, largura, altura] da peça nessa posição, ou null.
+  function encaixe(m, peca) {
+    const [a, b, c] = peca, H = alturaTanque(m);
+    const fundoMaior = Math.max(m.cesto[0], m.cesto[1]), fundoMenor = Math.min(m.cesto[0], m.cesto[1]);
+    const opcoes = [[a, b, c], [a, c, b], [b, c, a]]
+      .filter(([x, y, z]) => Math.max(x, y) <= fundoMaior && Math.min(x, y) <= fundoMenor && z <= H)
+      .sort((u, v) => u[2] - v[2]); // prefere a peça deitada (menor altura)
+    return opcoes[0] || null;
+  }
+
   // Devolve o motivo da eliminação, ou null se o modelo passa.
   function eliminado(m, d) {
-    const p = d.peca; // mm: [comprimento, largura, altura]
-    if (p && p.every(v => v > 0)) {
-      const pecaMaior = Math.max(p[0], p[1]), pecaMenor = Math.min(p[0], p[1]);
-      const cestoMaior = Math.max(m.cesto[0], m.cesto[1]), cestoMenor = Math.min(m.cesto[0], m.cesto[1]);
-      if (pecaMaior > cestoMaior || pecaMenor > cestoMenor || p[2] > m.cesto[2]) return "a maior peça não cabe no cesto";
-    }
+    if (d.peca && d.peca.every(v => v > 0) && !encaixe(m, d.peca)) return "a maior peça não cabe no tanque";
     const e = d.espaco || {};
     if (e.comprimento > 0 && m.ext[0] > e.comprimento) return "não cabe no comprimento livre";
     if (e.profundidade > 0 && m.ext[1] + 1000 > e.profundidade) return "não sobra 1 m livre à frente";
@@ -110,6 +122,6 @@
     return { porte, principal, alternativa, ranking: ok, eliminados: lista.filter(x => x.motivo).map(x => ({ nome: x.m.nome, motivo: x.motivo })) };
   }
 
-  raiz.ModeloIdeal = { MODELOS, ROTULO_UTENSILIO, porteDoLead, recomendar };
+  raiz.ModeloIdeal = { MODELOS, ROTULO_UTENSILIO, porteDoLead, recomendar, encaixe, alturaTanque };
   if (typeof module !== "undefined") module.exports = raiz.ModeloIdeal;
 })(typeof window !== "undefined" ? window : globalThis);
