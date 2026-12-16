@@ -114,7 +114,9 @@
 
   function recomendar(d) {
     const porte = porteDoLead(d);
-    const lista = MODELOS.map(m => ({ m, motivo: eliminado(m, d) }));
+    // M-100 só aparece (como principal ou alternativa) quando falta comprimento para o M-100H (Fábio, 16/12/2026).
+    const semEspacoM100H = eliminado(MODELOS.find(x => x.nome === "M-100H"), d) === "não cabe no comprimento livre";
+    const lista = MODELOS.map(m => ({ m, motivo: eliminado(m, d) || (m.nome === "M-100" && !semEspacoM100H ? "só indicado quando o M-100H não cabe no comprimento" : null) }));
     const ok = lista.filter(x => !x.motivo).map(x => ({ m: x.m, ...pontuar(x.m, d, porte || "P", MODELOS) }));
     ok.sort((a, b) => b.pts - a.pts || (a.m.ext[0] * a.m.ext[1]) - (b.m.ext[0] * b.m.ext[1]));
     const principal = ok[0] || null;

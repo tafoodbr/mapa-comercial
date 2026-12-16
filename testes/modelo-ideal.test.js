@@ -6,7 +6,7 @@ const casos = [
   ["4. Hortifrúti 200, caixas FLV", { segmento:"hortifruti", refeicoes:200, utensilios:["flv"] }, r => r.principal?.m.nome==="M-150", "M-150"],
   ["5. Churrascaria 450, espetos", { segmento:"churrascaria", refeicoes:450, utensilios:["espetos"] }, r => r.principal?.m.nome==="E-270", "E-270"],
   ["6. Restaurante 850", { segmento:"restaurante", refeicoes:850 }, r => r.principal?.m.familia==="SE-350", "família SE-350"],
-  ["Extra: hamburgueria pequena, filtro de coifa 79x60x5", { segmento:"hamburgueria", porteNicho:"pequeno", utensilios:["coifa"], peca:[790,600,50] }, r => r.principal?.m.nome==="M-100H", "M-100H"],
+  ["Extra: hamburgueria pequena, filtro de coifa 79x60x5", { segmento:"hamburgueria", porteNicho:"pequeno", utensilios:["coifa"], peca:[790,600,50] }, r => r.principal?.m.nome==="M-100H" && r.ranking.every(x=>x.m.nome!=="M-100"), "M-100H, sem M-100 na lista"],
   ["7. Indústria, porte grande", { segmento:"industria", porteNicho:"grande" }, r => r.principal?.m.familia==="M-600", "família M-600"],
 ];
 let falhas = 0;
